@@ -408,8 +408,6 @@ def _(ask, northwind_database):
         FROM orders
     """)
 
-    return
-
 
 @app.cell(hide_code=True)
 def _(mo):
@@ -509,6 +507,7 @@ def _(mo, os, pl):
             return pl.DataFrame(_cursor.fetchall(), schema=_columns, orient="row")
 
     ask_server("SELECT TOP 5 SalesOrderID, OrderDate, Freight FROM Sales.SalesOrderHeader ORDER BY SalesOrderID")
+    return (ask_server,)
 
 
 @app.cell(hide_code=True)
@@ -530,6 +529,51 @@ def _(mo):
     3. Find the customers in `Sales.Customer` who never placed an order, and the products in `Production.Product` that never sold. *Check yourself: 701 customers and 238 products.*
 
     **Going further.** Answer one question of your own about AdventureWorks that needs three tables, and check it against a total you can get from one of them.
+    """)
+
+
+@app.cell
+def _(ask_server):
+    ask_server("""
+        SELECT
+            (SELECT count(*) FROM Sales.SalesOrderHeader) AS order_headers,
+            (SELECT count(*) FROM Sales.SalesOrderDetail) AS order_details,
+            (SELECT count(*)
+             FROM Sales.SalesOrderHeader AS h
+             JOIN Sales.SalesOrderDetail AS d ON d.SalesOrderID = h.SalesOrderID) AS joined
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Why the JOIN has 121,317 rows: Each sales detail line belongs to one specific order, and that order is already in the SalesOrderHeader table. So, when we JOIN both tables, each detail line finds exactly one match. This means we keep the same number of rows as in SalesOrderDetail, which is 121,317.
+    """)
+
+
+@app.cell
+def _(ask_server):
+    ask_server("""
+        SELECT
+            (SELECT sum(Freight) FROM Sales.SalesOrderHeader) AS freight,
+            (SELECT sum(h.Freight)
+             FROM Sales.SalesOrderHeader AS h
+             JOIN Sales.SalesOrderDetail AS d ON d.SalesOrderID = h.SalesOrderID) AS freight_after_join
+    """)
+
+
+@app.cell
+def _(ask_server):
+    ask_server("""
+        SELECT
+            (SELECT count(*)
+             FROM Sales.Customer AS c
+             LEFT JOIN Sales.SalesOrderHeader AS h ON h.CustomerID = c.CustomerID
+             WHERE h.SalesOrderID IS NULL) AS customers_never_ordered,
+            (SELECT count(*)
+             FROM Production.Product AS p
+             LEFT JOIN Sales.SalesOrderDetail AS d ON d.ProductID = p.ProductID
+             WHERE d.SalesOrderDetailID IS NULL) AS products_never_sold
     """)
 
 

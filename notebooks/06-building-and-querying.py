@@ -13,7 +13,7 @@
 
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium", sql_output="polars")
 
 
@@ -49,7 +49,6 @@ def _(mo):
 
     Every ✏️ is part of this week's work. The **Going further** at the end of an exercise is optional; try it once the rest is done.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -57,7 +56,6 @@ def _(mo):
     mo.md(r"""
     **Work with your agent the same way as in notebook 5.** Try it yourself first, or write the steps in words. Then ask your agent, ask it to explain any line you could not have written, and ask which concepts its answer used. Do exercise A by hand.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -69,7 +67,6 @@ def _(mo):
 
     **The data.** The counties come from the course API, and the towns from `data/ma-towns.csv`, the file notebook 5 saved. If that file is not there, the cell fetches the towns again.
     """)
-    return
 
 
 @app.cell
@@ -100,7 +97,6 @@ def _(mo, pl, requests):
         town_rows = pl.DataFrame(_records).select(town_columns)
 
     county_rows.shape, town_rows.shape
-    return
 
 
 @app.cell(hide_code=True)
@@ -126,7 +122,6 @@ def _(mo):
 
     The last statement, `CREATE VIEW`, saves a query for later. Section 5 explains it.
     """)
-    return
 
 
 @app.cell
@@ -179,7 +174,6 @@ def _(mo):
     mo.md(r"""
     **Every other cell asks through `ask`.** It opens the file only to read, runs one query, hands back the result as a table, and closes the file again. Nothing keeps the database open, so you can rebuild it at any time. Your database project's notebooks use the same function.
     """)
-    return
 
 
 @app.cell
@@ -187,7 +181,7 @@ def _(database, duckdb):
     def ask(sql):
         with duckdb.connect(database, read_only=True) as _con:
             return _con.sql(sql).pl()
-        
+    
 
     return (ask,)
 
@@ -195,13 +189,11 @@ def _(database, duckdb):
 @app.cell
 def _(ask):
     ask("SELECT (SELECT count(*) FROM counties) AS counties, (SELECT count(*) FROM towns) AS towns")
-    return
 
 
 @app.cell
 def _(ask):
     ask("SELECT name, population FROM counties")
-    return
 
 
 @app.cell(hide_code=True)
@@ -222,7 +214,6 @@ def _(mo):
 
     **Going further.** Load every year for one county's towns from the API, and find the town whose bill grew the most over 10 years.
     """)
-    return
 
 
 @app.cell
@@ -236,13 +227,11 @@ def _(database, duckdb):
         )""")
         _con.execute("""INSERT INTO town_bills VALUES('Wellesley',2025,19792), ('Wellesley', 2026, 20551)
         """)
-    return
 
 
 @app.cell
 def _(ask):
     ask("SELECT * FROM town_bills")
-    return
 
 
 @app.cell(hide_code=True)
@@ -252,7 +241,6 @@ def _(mo):
 
     A constraint checks every row that arrives, without anybody remembering to. Here is a town in a county that does not exist. `try` and `except` catch the refusal, so the rest of the notebook keeps running, and the cell shows the message.
     """)
-    return
 
 
 @app.cell
@@ -264,7 +252,6 @@ def _(database, duckdb):
     except duckdb.ConstraintException as _error:
         refused = str(_error).splitlines()[0]
     refused
-    return
 
 
 @app.cell(hide_code=True)
@@ -278,7 +265,6 @@ def _(mo):
 
     **Going further.** Find a rule the scenario of your database project states that a constraint cannot hold, and write the query that checks it instead.
     """)
-    return
 
 
 @app.cell
@@ -290,7 +276,6 @@ def _(database, duckdb):
     except duckdb.ConstraintException as _error:
         duplicate_name = str(_error).splitlines()[0]
     duplicate_name
-    return
 
 
 @app.cell
@@ -302,7 +287,6 @@ def _(database, duckdb):
     except duckdb.ConstraintException as _error:
         zero_population = str(_error).splitlines()[0]
     zero_population
-    return
 
 
 @app.cell
@@ -314,7 +298,6 @@ def _(database, duckdb):
     except duckdb.ConstraintException as _error:
         fake_county = str(_error).splitlines()[0]
     fake_county
-    return
 
 
 @app.cell(hide_code=True)
@@ -324,7 +307,6 @@ def _(mo):
 
     `SELECT` names the columns, `FROM` the table, `WHERE` keeps the rows that pass a condition, `ORDER BY` sorts and `LIMIT` cuts the list short. Read it as a sentence: the towns in Norfolk County, the highest bill first.
     """)
-    return
 
 
 @app.cell
@@ -336,7 +318,6 @@ def _(ask):
         ORDER BY average_single_family_bill_dollars DESC
         LIMIT 5
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -350,7 +331,6 @@ def _(mo):
 
     **Going further.** Ask the same question of `counties` and `towns` together: which county is each of those five in, and what share of its county's people does each hold? That needs both tables at once, which the topic slides call a join.
     """)
-    return
 
 
 @app.cell
@@ -362,7 +342,6 @@ def _(ask):
         ORDER BY average_single_family_bill_dollars DESC
         LIMIT 5
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -372,7 +351,6 @@ def _(mo):
 
     Notebook 5 counted the million-dollar towns in each county in polars, with `.filter()`, `.group_by()` and `.agg()`. The same kind of question in SQL asks how many towns in each county have an average bill over $10,000. `WHERE` is the filter, `GROUP BY` makes one group per county, and `count(*)` counts the rows in each.
     """)
-    return
 
 
 @app.cell
@@ -384,7 +362,6 @@ def _(ask):
         GROUP BY county
         ORDER BY towns DESC
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -392,7 +369,6 @@ def _(mo):
     mo.md(r"""
     `WHERE` keeps rows before they are grouped. To keep **groups** after they are counted, use `HAVING`: the counties with more than five such towns.
     """)
-    return
 
 
 @app.cell
@@ -405,7 +381,6 @@ def _(ask):
         HAVING count(*) > 5
         ORDER BY towns DESC
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -419,7 +394,59 @@ def _(mo):
 
     **Going further.** Answer one question of your own about the towns with `GROUP BY`, and check it in polars on `town_rows`. Or download the TV show database from [Downloads](https://oim7510.github.io/downloads/), keep it out of your repository, and answer the two TV show questions from the topic slides.
     """)
-    return
+
+
+@app.cell
+def _(ask):
+    ask("""
+    SELECT
+        t.county,
+        count(*)            AS towns_counted,
+        c.towns             AS towns_listed,
+        count(*) = c.towns  AS matches
+    FROM towns AS t
+    JOIN counties AS c ON t.county = c.name
+    GROUP BY t.county, c.towns
+    ORDER BY towns_counted DESC
+    """)
+
+
+@app.cell
+def _(ask):
+    ask("""
+    SELECT
+        sum(towns_counted)            AS total_of_counts,
+        (SELECT count(*) FROM towns)  AS rows_in_towns
+    FROM (
+        SELECT county, count(*) AS towns_counted
+        FROM towns
+        GROUP BY county
+    )
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md("""
+    Each town belongs to only one county because every town has a county assigned to it. So, when we group the towns by county, each town is counted exactly once. No towns are duplicated or left out. That’s why adding up all the groups gives us the total number of towns, which is 351.
+    """)
+
+
+@app.cell
+def _(ask):
+    ask("""
+    SELECT
+        county,
+        sum(population) AS total_population,
+        sum(CASE WHEN average_single_family_bill_dollars > 10000
+                 THEN population ELSE 0 END) AS population_bill_over_10k,
+        round(100.0 * sum(CASE WHEN average_single_family_bill_dollars > 10000
+                               THEN population ELSE 0 END)
+              / sum(population), 1) AS pct_bill_over_10k
+    FROM towns
+    GROUP BY county
+    ORDER BY pct_bill_over_10k DESC
+    """)
 
 
 @app.cell(hide_code=True)
@@ -429,13 +456,11 @@ def _(mo):
 
     A **view** is a query with a name. The cell that builds the database saved the first query of section 4 as `high_bill_towns_by_county`. Asking for it by name runs that query again, on the rows as they are at that moment, so a view stores no rows of its own and is never out of date. Section 4's query listed the counties in order; a view keeps no order, so put the `ORDER BY` in the question you ask of it.
     """)
-    return
 
 
 @app.cell
 def _(ask):
     ask("SELECT * FROM high_bill_towns_by_county ORDER BY towns DESC")
-    return
 
 
 @app.cell(hide_code=True)
@@ -445,7 +470,6 @@ def _(mo):
 
     Full reference: [SQL §28](https://oim7510.github.io/handbooks/sql/04-building-and-loading/#28-views)
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -455,7 +479,6 @@ def _(mo):
 
     Northwind, the company in the topic slides and the SQL handbook, keeps its 16,282 orders in one file on the course site. The cell below downloads the file to your `data` folder, once, and counts the orders. A query can read a file directly, with the file's path in place of a table name; write each query below the same way, with `orders_file`.
     """)
-    return
 
 
 @app.cell
@@ -470,7 +493,6 @@ def _(ask, mo, requests):
         _path.write_bytes(_reply.content)
     orders_file = _path.as_posix()
     ask(f"SELECT count(*) AS orders FROM '{orders_file}'")
-    return
 
 
 @app.cell(hide_code=True)
@@ -481,7 +503,6 @@ def _(mo):
 
     **Going further.** Rank the countries by freight per order instead, and see which countries move.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -492,7 +513,6 @@ def _(mo):
     1. **What is due is listed under *Before next session* in the post-class notes.** I post them on the session page after each class, with the sections we reached, and the checkpoint on Canvas lists the same items.
     2. **[The database project](https://oim7510.github.io/assignments/database-project/)**, Part A, due Sunday 11/08
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -507,7 +527,6 @@ def _(mo):
     - [ ] I can count groups with `GROUP BY`, keep some of them with `HAVING`, and check the counts against a total I know
     - [ ] I can save a query as a view and ask for it by name
     """)
-    return
 
 
 if __name__ == "__main__":

@@ -289,6 +289,17 @@ def _(mo):
     """)
 
 
+@app.cell
+def _(ask, northwind_database):
+    ask(northwind_database, """
+        SELECT t.TerritoryID, trim(t.TerritoryDescription) AS territory
+        FROM territories AS t
+        LEFT JOIN employee_territories AS et ON et.TerritoryID = t.TerritoryID
+        WHERE et.TerritoryID IS NULL
+        ORDER BY territory
+    """)
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -380,6 +391,26 @@ def _(mo):
     """)
 
 
+@app.cell
+def _(ask, northwind_database):
+    ask(northwind_database, """
+        SELECT ShipCountry, sum(Freight) AS total_freight
+        FROM orders
+        GROUP BY ShipCountry
+        ORDER BY total_freight DESC
+    """)
+
+
+@app.cell
+def _(ask, northwind_database):
+    ask(northwind_database, """
+        SELECT count(DISTINCT ShipCountry) AS countries, sum(Freight) AS total_freight
+        FROM orders
+    """)
+
+    return
+
+
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
@@ -396,6 +427,41 @@ def _(mo):
     *Check yourself: Beverages first, with about 13,375,939, and all eight, added before rounding, give 63,856,337.63.*
 
     **Going further.** Compute revenue by category for each year, and find the category that grew the most.
+    """)
+
+
+@app.cell
+def _(ask, northwind_database):
+    ask(northwind_database, """
+        SELECT c.CategoryName,
+               round(sum(d.UnitPrice * d.Quantity * (1 - d.Discount)), 2) AS revenue
+        FROM order_details AS d
+        JOIN orders     AS o ON o.OrderID    = d.OrderID
+        JOIN products   AS p ON p.ProductID  = d.ProductID
+        JOIN categories AS c ON c.CategoryID = p.CategoryID
+        WHERE o.ShipCountry = 'USA'
+        GROUP BY c.CategoryName
+        ORDER BY revenue DESC
+    """)
+
+
+@app.cell
+def _(ask, northwind_database):
+    ask(northwind_database, """
+        SELECT
+            (SELECT round(sum(revenue), 2) FROM (
+                SELECT p.CategoryID,
+                       sum(d.UnitPrice * d.Quantity * (1 - d.Discount)) AS revenue
+                FROM order_details AS d
+                JOIN orders   AS o ON o.OrderID   = d.OrderID
+                JOIN products AS p ON p.ProductID = d.ProductID
+                WHERE o.ShipCountry = 'USA'
+                GROUP BY p.CategoryID
+            )) AS sum_of_categories,
+            (SELECT round(sum(d.UnitPrice * d.Quantity * (1 - d.Discount)), 2)
+             FROM order_details AS d
+             JOIN orders AS o ON o.OrderID = d.OrderID
+             WHERE o.ShipCountry = 'USA') AS usa_revenue
     """)
 
 
